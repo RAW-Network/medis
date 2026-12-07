@@ -1,12 +1,12 @@
-/** Controller for handling miscellaneous routes like version info and share pages */
+// Controllers for version info and Open Graph video share pages.
 const YTDlpWrap = require('yt-dlp-wrap').default;
 const cache = require('../../utils/cache');
 const videoService = require('../../services/video.service');
-const CustomError = require('../../utils/CustomError');
 const config = require('../../config');
 
 const ytdlp = new YTDlpWrap(config.ytdlpPath);
 
+// Escape HTML entities before injecting text into rendered markup.
 function escapeHtml(str) {
   if (!str) return '';
   return String(str)
@@ -20,7 +20,8 @@ function escapeHtml(str) {
 const VERSION_CACHE_KEY = 'versionInfo';
 const CACHE_TTL = 3600 * 1000;
 
-exports.getVersion = async (req, res, next) => {
+// GET /api/version: return cached MEDIS and yt-dlp versions (1h TTL).
+exports.getVersion = async (req, res) => {
   const cachedVersions = cache.get(VERSION_CACHE_KEY);
   if (cachedVersions) {
     return res.json(cachedVersions);
@@ -29,14 +30,13 @@ exports.getVersion = async (req, res, next) => {
   try {
     const medisPackage = require('../../../package.json');
     const ytdlpVersion = await ytdlp.getVersion();
-    
+
     const versions = {
       medis: medisPackage.version || '1.0.0',
       ytdlp: ytdlpVersion,
     };
 
     cache.set(VERSION_CACHE_KEY, versions, CACHE_TTL);
-
     res.json(versions);
   } catch (error) {
     console.error('Failed to get version info:', error);
@@ -44,6 +44,7 @@ exports.getVersion = async (req, res, next) => {
   }
 };
 
+// GET /share/:id: render embeddable HTML page with Open Graph and Twitter Player tags.
 exports.getSharePage = (req, res, next) => {
   try {
     const video = videoService.getVideoById(req.params.id);
@@ -56,7 +57,7 @@ exports.getSharePage = (req, res, next) => {
     const videoUrl = `${baseUrl}/api/stream/${video.filename}`;
     const thumbnailUrl = video.thumbnailUrl ? `${baseUrl}${video.thumbnailUrl}` : '';
     const shareUrl = `${baseUrl}/share/${video.id}`;
-    
+
     const videoWidth = video.width || 1280;
     const videoHeight = video.height || 720;
     const safeTitle = escapeHtml(video.title);

@@ -1,21 +1,21 @@
-/** Modal component for displaying confirmation dialogs to the user */
+// Promise-based delete confirmation modal component.
 import { $ } from '../utils/dom.js';
 import { ICONS } from '../utils/icons.js';
 
-/** @type {HTMLElement} */ let _overlay;
-/** @type {HTMLElement} */ let _text;
-/** @type {HTMLElement} */ let _cancelBtn;
-/** @type {HTMLElement} */ let _confirmBtn;
+let _overlay;
+let _text;
+let _cancelBtn;
+let _confirmBtn;
 
-/** Initialise the modal by caching DOM references */
+// Cache modal DOM references.
 export function initModal() {
-  _overlay    = $('confirm-modal');
-  _text       = $('modal-text');
-  _cancelBtn  = $('modal-cancel-btn');
+  _overlay = $('confirm-modal');
+  _text = $('modal-text');
+  _cancelBtn = $('modal-cancel-btn');
   _confirmBtn = $('modal-confirm-btn');
 }
 
-/** Show the confirmation modal and wait for user response */
+// Open the delete confirmation modal and resolve true (confirm) or false (cancel).
 export function showConfirmModal(videoTitle) {
   return new Promise((resolve) => {
     _text.innerHTML = `
@@ -31,8 +31,6 @@ export function showConfirmModal(videoTitle) {
 
     _overlay.classList.remove('hidden');
     requestAnimationFrame(() => _overlay.classList.add('visible'));
-    
-    // Prevent background scrolling
     document.body.style.overflow = 'hidden';
 
     const close = (ok) => {
@@ -55,7 +53,7 @@ export function showConfirmModal(videoTitle) {
     _overlay.addEventListener('click', onOverlayClick, { once: true });
     document.addEventListener('keydown', onEsc, { once: true });
 
-    _cancelBtn.onclick  = () => close(false);
+    _cancelBtn.onclick = () => close(false);
     _confirmBtn.onclick = () => close(true);
   });
 }

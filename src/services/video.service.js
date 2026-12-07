@@ -1,4 +1,4 @@
-/** Service for managing video metadata and file operations */
+// Video metadata, transactional deletion, and orphaned file cleanup service.
 const path = require('path');
 const fs = require('fs');
 const config = require('../config');
@@ -6,18 +6,22 @@ const CustomError = require('../utils/CustomError');
 const websocketService = require('./websocket.service');
 const videoRepository = require('../repositories/video.repository');
 
+// Get a single video record by UUID.
 exports.getVideoById = (id) => {
   return videoRepository.findById(id);
 };
 
+// Get all saved videos newest-first.
 exports.getAllVideos = () => {
   return videoRepository.findAll();
 };
 
+// Save a newly downloaded video record.
 exports.createVideo = (videoData) => {
   return videoRepository.create(videoData);
 };
 
+// Delete video files and database row atomically, then notify WebSocket clients.
 exports.deleteVideoById = (id) => {
   const video = videoRepository.findById(id);
 
@@ -56,8 +60,8 @@ exports.deleteVideoById = (id) => {
   try {
     executeDelete();
     websocketService.broadcast({
-        type: 'VIDEO_DELETED', 
-        payload: { id }
+      type: 'VIDEO_DELETED',
+      payload: { id },
     });
   } catch (err) {
     console.error(err);
@@ -65,6 +69,7 @@ exports.deleteVideoById = (id) => {
   }
 };
 
+// Remove video and thumbnail files on disk that no longer exist in SQLite.
 exports.cleanupOrphanedFiles = async () => {
   const dbVideos = videoRepository.getAllFilenames();
 
@@ -82,7 +87,7 @@ exports.cleanupOrphanedFiles = async () => {
 
   try {
     const videoDiskFiles = await fs.promises.readdir(config.videosPath);
-    
+
     for (const file of videoDiskFiles) {
       if (!validVideoFiles.has(file)) {
         await fs.promises.unlink(path.join(config.videosPath, file));
@@ -90,7 +95,7 @@ exports.cleanupOrphanedFiles = async () => {
     }
 
     const thumbnailDiskFiles = await fs.promises.readdir(config.thumbnailsPath);
-    
+
     for (const file of thumbnailDiskFiles) {
       if (!validThumbnailFiles.has(file)) {
         await fs.promises.unlink(path.join(config.thumbnailsPath, file));

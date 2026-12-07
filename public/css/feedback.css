@@ -1,4 +1,6 @@
-/* CSS styles for visual feedback elements like progress bars */
+/* Feedback UI styles: progress panel, loading spinner, toasts, and version pills */
+
+/* Download progress panel */
 .active-progress-section {
   width: 100%;
   max-width: 700px;
@@ -79,7 +81,7 @@
   color: var(--text-secondary);
 }
 
-/* Modern Loading Ring */
+/* Loading indicator */
 .loading-state-modern {
   display: flex;
   align-items: center;
@@ -104,7 +106,7 @@
   animation: spin 0.6s linear infinite;
 }
 
-/* Modern Toast Container & Notification */
+/* Toast notifications */
 .toast-container-modern {
   position: fixed;
   bottom: 24px;
@@ -150,6 +152,7 @@
 .toast.success {
   border-left: 3px solid var(--color-success);
 }
+
 .toast.success .toast-icon {
   color: var(--color-success-soft);
 }
@@ -157,6 +160,7 @@
 .toast.error {
   border-left: 3px solid var(--color-error);
 }
+
 .toast.error .toast-icon {
   color: var(--color-error-soft);
 }
@@ -164,6 +168,7 @@
 .toast.info {
   border-left: 3px solid var(--color-primary);
 }
+
 .toast.info .toast-icon {
   color: var(--color-primary-soft);
 }
@@ -176,7 +181,7 @@
   line-height: 1.4;
 }
 
-/* Footer Meta Version Pills */
+/* Footer version pills */
 .footer-left-meta {
   display: flex;
   gap: 8px;
@@ -207,20 +212,34 @@
   font-weight: 700;
 }
 
+/* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.98); }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideDown {
-  from { transform: translateY(-12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
+/* Responsive breakpoints */
 @media (max-width: 768px) {
   .active-progress-section {
     max-width: 100%;
   }
+
   .progress-panel-card {
     padding: 18px;
     gap: 12px;
@@ -234,10 +253,12 @@
     left: 16px;
     max-width: none;
   }
+
   .toast {
     padding: 12px 16px;
     font-size: 0.8rem;
   }
+
   .progress-panel-card {
     padding: 16px;
     gap: 10px;

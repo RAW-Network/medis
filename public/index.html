@@ -1,4 +1,4 @@
-<!-- Main HTML file for the MEDIS application interface -->
+<!-- Main HTML layout for the MEDIS web application -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,8 +13,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
+
+  <!-- Stylesheets in cascade order -->
   <link rel="stylesheet" href="/css/variables.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
@@ -23,11 +25,10 @@
 </head>
 
 <body>
-  <!-- Decorative background mesh/glow -->
-  <div class="bg-glow bg-glow-primary"></div>
-  <div class="bg-glow bg-glow-secondary"></div>
+  <!-- Background grid overlay -->
   <div class="bg-grid-pattern"></div>
 
+  <!-- Header: brand navigation and live queue/saved stats -->
   <header class="app-header-modern">
     <div class="header-content-modern">
       <button id="brand-btn" class="brand-wrapper" type="button" title="Go to home">
@@ -64,14 +65,13 @@
 
   <main class="main-layout-modern">
     <div class="container-modern">
-      
-      <!-- Hero/Search Area -->
+
+      <!-- Hero section and URL download form -->
       <section class="search-hero-section">
         <div class="hero-text-center">
           <h1 class="gradient-title">MEDIS</h1>
           <p class="hero-subtitle">Media Embedding Delivery for Interactive Sharing</p>
-          
-          <!-- Key features badges (Ciri khas Medis) -->
+
           <div class="hero-features-row">
             <div class="feature-tag">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
@@ -98,7 +98,7 @@
               <span>Instant Share</span>
             </div>
           </div>
-          
+
           <p class="hero-badge">Self-hosted media platform powered by yt-dlp</p>
         </div>
 
@@ -124,7 +124,7 @@
         </div>
       </section>
 
-      <!-- Active Downloads Progress Panel (Dynamic) -->
+      <!-- Active download progress panel -->
       <section class="active-progress-section" id="progress-bar-container" style="display:none;">
         <div class="progress-panel-card">
           <div class="progress-panel-header">
@@ -141,7 +141,7 @@
         </div>
       </section>
 
-      <!-- Library Grid -->
+      <!-- Video library grid -->
       <section class="library-section-modern">
         <div class="library-subheader">
           <h2 class="library-section-title">Video Library</h2>
@@ -154,6 +154,7 @@
     </div>
   </main>
 
+  <!-- Footer: version pills and repository link -->
   <footer class="app-footer-modern">
     <div class="footer-container-modern">
       <div class="footer-left-meta">
@@ -166,7 +167,7 @@
           MEDIS <span class="meta-version-val" id="medis-version">loading...</span>
         </span>
       </div>
-      
+
       <a href="https://github.com/raw-network/medis" target="_blank" rel="noopener noreferrer" class="github-link-modern">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="git-icon-svg">
           <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
@@ -176,7 +177,7 @@
     </div>
   </footer>
 
-  <!-- Video Player Modal -->
+  <!-- Video player modal -->
   <div class="modal-overlay-modern hidden" id="video-player-modal" role="dialog" aria-modal="true">
     <div class="video-modal-card-modern">
       <button class="video-modal-close-btn" id="video-modal-close" type="button" title="Close">
@@ -189,7 +190,7 @@
     </div>
   </div>
 
-  <!-- Clean Modal overlay -->
+  <!-- Delete confirmation modal -->
   <div class="modal-overlay-modern hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card-modern">
       <div class="modal-header-modern">
@@ -205,6 +206,7 @@
     </div>
   </div>
 
+  <!-- Toast notification container -->
   <div class="toast-container-modern" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/socket.io/socket.io.js"></script>

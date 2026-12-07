@@ -1,6 +1,7 @@
-/** Security utilities for validating URLs and UUIDs */
+// Input validation helpers for URLs, playlists, and UUIDs.
 const { URL } = require('url');
 
+// Validate HTTP/HTTPS URLs and block loopback or private network hosts.
 exports.isValidUrl = (urlString) => {
   try {
     const parsedUrl = new URL(urlString);
@@ -24,7 +25,7 @@ exports.isValidUrl = (urlString) => {
       hostname.startsWith('[fd') ||
       hostname.startsWith('[fe80:')
     ) {
-        return false;
+      return false;
     }
 
     return true;
@@ -33,6 +34,7 @@ exports.isValidUrl = (urlString) => {
   }
 };
 
+// Check whether a URL points to a playlist.
 exports.isPlaylistUrl = (urlString) => {
   try {
     const parsedUrl = new URL(urlString);
@@ -43,6 +45,7 @@ exports.isPlaylistUrl = (urlString) => {
   }
 };
 
+// Check standard UUID format.
 exports.isUuid = (uuid) => {
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   return uuidRegex.test(uuid);

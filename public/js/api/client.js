@@ -1,10 +1,10 @@
-/** API client for handling all HTTP requests to the backend */
+// HTTP client for backend API requests with timeouts and fetch deduplication.
 const API_URL = '/api';
 
-/** In-flight request tracker for deduplication */
+// Shared in-flight promise to prevent duplicate GET /api/videos calls.
 let _videosRequest = null;
 
-/** Fetch all available videos from the library */
+// Fetch all videos from the library (deduplicates concurrent requests).
 export async function fetchVideos() {
   if (_videosRequest) return _videosRequest;
 
@@ -30,7 +30,7 @@ async function _fetchVideosInternal() {
   }
 }
 
-/** Post a URL to the download queue */
+// Submit a video or playlist URL to the download queue.
 export async function triggerDownload(url) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30000);
@@ -40,7 +40,7 @@ export async function triggerDownload(url) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
-      signal: controller.signal
+      signal: controller.signal,
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -52,7 +52,7 @@ export async function triggerDownload(url) {
   }
 }
 
-/** Send a delete request for a specific video */
+// Delete a video by UUID.
 export async function deleteVideo(id) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -60,7 +60,7 @@ export async function deleteVideo(id) {
   try {
     const response = await fetch(`${API_URL}/videos/${id}`, {
       method: 'DELETE',
-      signal: controller.signal
+      signal: controller.signal,
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -72,7 +72,7 @@ export async function deleteVideo(id) {
   }
 }
 
-/** Fetch yt-dlp and MEDIS backend version info */
+// Fetch MEDIS and yt-dlp version metadata.
 export async function fetchVersion() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);

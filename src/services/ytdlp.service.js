@@ -1,16 +1,18 @@
-/** Service wrapper for yt-dlp operations like fetching playlists */
+// Wrapper around yt-dlp for playlist extraction and MP4 video downloads.
 const YTDlpWrap = require('yt-dlp-wrap').default;
 const fs = require('fs');
 const config = require('../config');
 
 const ytdlp = new YTDlpWrap(config.ytdlpPath);
 
-// Common args for all yt-dlp calls
+// Shared yt-dlp flags using Node.js as the JavaScript extractor runtime.
 const COMMON_ARGS = ['--js-runtimes', 'node'];
 
+// Extract flat playlist entries as JSON objects without downloading media.
 exports.getPlaylistItems = async (url, limit, cookiesPath) => {
   const args = [...COMMON_ARGS, url, '--flat-playlist', '--dump-json'];
   if (limit) args.push('--playlist-end', String(limit));
+
   if (cookiesPath && fs.existsSync(cookiesPath)) {
     try {
       fs.chmodSync(cookiesPath, 0o600);
@@ -21,25 +23,14 @@ exports.getPlaylistItems = async (url, limit, cookiesPath) => {
   }
 
   const stdout = await ytdlp.execPromise(args);
-  return stdout.trim().split('\n').filter(line => line).map(line => JSON.parse(line));
+  return stdout
+    .trim()
+    .split('\n')
+    .filter((line) => line)
+    .map((line) => JSON.parse(line));
 };
 
-exports.getMetadata = async (url, cookiesPath) => {
-  const args = [...COMMON_ARGS, '--dump-json', '--', url];
-  
-  if (cookiesPath && fs.existsSync(cookiesPath)) {
-    try {
-      fs.chmodSync(cookiesPath, 0o600);
-    } catch (err) {
-      console.warn('[yt-dlp] Could not set 600 permission on cookies.txt:', err.message);
-    }
-    args.unshift('--cookies', cookiesPath);
-  }
-  
-  const stdout = await ytdlp.execPromise(args);
-  return JSON.parse(stdout);
-};
-
+// Download and mux media to MP4 while reporting parsed progress metrics.
 exports.executeDownload = (url, outputPath, cookiesPath, onProgress) => {
   return new Promise((resolve, reject) => {
     const args = [
@@ -47,14 +38,13 @@ exports.executeDownload = (url, outputPath, cookiesPath, onProgress) => {
       url,
       '-f', 'bestvideo[vcodec^=avc1]+bestaudio[acodec^=mp4a]/best[vcodec^=avc1]/best[ext=mp4]/best',
       '-o', outputPath,
-      '--write-info-json', // Export metadata alongside the video file
-      '--newline', // Enforce newline output for predictable stream parsing
-      '--progress', '--no-part', '--merge-output-format', 'mp4'
+      '--write-info-json',
+      '--newline',
+      '--progress', '--no-part', '--merge-output-format', 'mp4',
     ];
 
     if (cookiesPath && fs.existsSync(cookiesPath)) {
       try {
-        // Ensure cookie file has restricted permissions before reading
         fs.chmodSync(cookiesPath, 0o600);
       } catch (err) {
         console.warn('[yt-dlp] Could not set 600 permission on cookies.txt:', err.message);
@@ -67,14 +57,13 @@ exports.executeDownload = (url, outputPath, cookiesPath, onProgress) => {
     if (onProgress) {
       downloader.on('ytDlpEvent', (eventType, eventData) => {
         if (eventType === 'download' && eventData.includes('%')) {
-          // Parse raw terminal output to extract accurate download metrics
           const percentMatch = eventData.match(/(\d+\.?\d*)%/);
           const speedMatch = eventData.match(/at\s+([\d.]+)(KiB|MiB|GiB)\/s/);
           const etaMatch = eventData.match(/ETA\s+(\d+):(\d+)/);
 
           if (percentMatch) {
             const percent = parseFloat(percentMatch[1]);
-            
+
             let speedBytes = 0;
             if (speedMatch) {
               const val = parseFloat(speedMatch[1]);
@@ -86,10 +75,9 @@ exports.executeDownload = (url, outputPath, cookiesPath, onProgress) => {
 
             let etaSecs = 0;
             if (etaMatch) {
-              etaSecs = parseInt(etaMatch[1]) * 60 + parseInt(etaMatch[2]);
+              etaSecs = parseInt(etaMatch[1], 10) * 60 + parseInt(etaMatch[2], 10);
             }
 
-            // Broadcast valid progress values to prevent UI anomalies
             if (!isNaN(percent)) onProgress(percent, speedBytes, etaSecs);
           }
         }

@@ -1,15 +1,11 @@
-/** Clipboard utilities for copying text to the browser clipboard */
-/**
- * Copy text to the clipboard. Uses the modern Clipboard API when available,
- * falls back to the legacy execCommand approach.
- */
+// Clipboard copy helper with fallback for non-HTTPS origins.
 export async function copyToClipboard(text) {
   if (navigator.clipboard && window.isSecureContext) {
     await navigator.clipboard.writeText(text);
     return true;
   }
 
-  // Fallback for non-secure contexts
+  // Fallback using a temporary off-screen textarea and execCommand.
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.style.position = 'fixed';
@@ -22,7 +18,9 @@ export async function copyToClipboard(text) {
   let ok = false;
   try {
     ok = document.execCommand('copy');
-  } catch (_e) { /* swallow */ }
+  } catch (_e) {
+    // Ignore unsupported or blocked clipboard errors.
+  }
 
   ta.remove();
   return ok;

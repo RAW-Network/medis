@@ -1,3 +1,4 @@
+// Video card builder with lazy thumbnails, modal playback, source link, dual share, and delete actions.
 import { el } from '../utils/dom.js';
 import { ICONS } from '../utils/icons.js';
 import { copyToClipboard } from '../utils/clipboard.js';
@@ -5,26 +6,39 @@ import { showToast } from './Toast.js';
 import { showConfirmModal } from './Modal.js';
 import { deleteVideo } from '../api/client.js';
 
-const thumbObserver = new IntersectionObserver((entries, observer) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      const target = entry.target;
-      const thumbUrl = target.dataset.thumb;
-      if (thumbUrl) {
-        target.style.backgroundImage = `url('${thumbUrl}')`;
-        delete target.dataset.thumb;
-      }
-      observer.unobserve(target);
-    }
-  });
-}, { rootMargin: '200px 0px' });
+const SHARE_BTN_HTML = `${ICONS.share} <span>Share</span> ${ICONS.chevronDown}`;
 
+// Active floating share popover state (single instance across all cards).
+let _activeShareMenu = null;
+let _activeShareBtn = null;
+let _shareMenuCleanup = null;
+
+// Lazy-load card thumbnails within a 200px vertical viewport margin.
+const thumbObserver = new IntersectionObserver(
+  (entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const target = entry.target;
+        const thumbUrl = target.dataset.thumb;
+        if (thumbUrl) {
+          target.style.backgroundImage = `url('${thumbUrl}')`;
+          delete target.dataset.thumb;
+        }
+        observer.unobserve(target);
+      }
+    });
+  },
+  { rootMargin: '200px 0px' }
+);
+
+// Open the fullscreen video player modal for the clicked card.
 function _playVideo(event) {
   const placeholder = event.currentTarget;
   const videoSrc = placeholder.dataset.src;
   if (!videoSrc) return;
 
   event.stopPropagation();
+  _closeShareMenu();
 
   const modal = document.getElementById('video-player-modal');
   const videoPlayer = document.getElementById('video-modal-player');
@@ -35,7 +49,6 @@ function _playVideo(event) {
   videoPlayer.src = videoSrc;
   modal.classList.remove('hidden');
   requestAnimationFrame(() => modal.classList.add('visible'));
-
   document.body.style.overflow = 'hidden';
 
   const closeModal = () => {
@@ -64,6 +77,7 @@ function _playVideo(event) {
   document.addEventListener('keydown', onEsc);
 }
 
+// Derive resolution badge text from the video's shorter dimension.
 function _getResolutionLabel(width, height) {
   if (!width || !height) return '';
   const minSide = Math.min(width, height);
@@ -74,18 +88,259 @@ function _getResolutionLabel(width, height) {
   return 'SD';
 }
 
+// Allow only HTTP/HTTPS URLs for external video source links.
+function _getSafeExternalUrl(url) {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+    return null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+// Build a clean .mp4 filename from the video title with fallback to stored filename.
+function _buildVideoFilename(video) {
+  const rawTitle = String(video.title || '')
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100);
+
+  if (!rawTitle) {
+    return video.filename || 'video.mp4';
+  }
+  return rawTitle.toLowerCase().endsWith('.mp4') ? rawTitle : `${rawTitle}.mp4`;
+}
+
+// Trigger a browser file download via a temporary anchor element.
+function _triggerBrowserDownload(url, filename) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+// Check synchronously whether Web Share API file sharing is supported for MP4 files.
+function _canNativeShareVideoFile() {
+  try {
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+      return false;
+    }
+    const probe = new File([], 'video.mp4', { type: 'video/mp4' });
+    return navigator.canShare({ files: [probe] });
+  } catch (_e) {
+    return false;
+  }
+}
+
+// Close the active share popover and detach its window/document listeners.
+function _closeShareMenu() {
+  if (_shareMenuCleanup) {
+    _shareMenuCleanup();
+    _shareMenuCleanup = null;
+  }
+  if (_activeShareMenu) {
+    _activeShareMenu.remove();
+    _activeShareMenu = null;
+  }
+  if (_activeShareBtn) {
+    _activeShareBtn.classList.remove('open');
+    _activeShareBtn.setAttribute('aria-expanded', 'false');
+    _activeShareBtn = null;
+  }
+}
+
+// Copy the MEDIS share page URL (/share/:id) to clipboard.
+async function _copyMedisShareLink(video, btn) {
+  if (btn.disabled) return;
+
+  const shareLink = `${window.location.origin}/share/${video.id}`;
+  try {
+    const copied = await copyToClipboard(shareLink);
+    if (!copied) throw new Error('copy failed');
+
+    btn.disabled = true;
+    btn.classList.add('copied');
+    btn.innerHTML = ICONS.copied + ' <span>Copied!</span>';
+    showToast('MEDIS share link copied to clipboard', 'success');
+
+    setTimeout(() => {
+      btn.innerHTML = SHARE_BTN_HTML;
+      btn.classList.remove('copied');
+      btn.disabled = false;
+    }, 2000);
+  } catch (_e) {
+    showToast('Failed to copy link', 'error');
+  }
+}
+
+// Share the actual .mp4 file via Web Share API, falling back to direct .mp4 download.
+async function _shareVideoFile(video, btn) {
+  if (btn.disabled) return;
+
+  const streamUrl = `/api/stream/${video.filename}`;
+  const downloadName = _buildVideoFilename(video);
+
+  // Skip buffering into memory when native file sharing is not supported.
+  if (!_canNativeShareVideoFile()) {
+    _triggerBrowserDownload(streamUrl, downloadName);
+    showToast('Downloading video file...', 'info');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner-inline"></div>';
+
+  try {
+    const response = await fetch(streamUrl);
+    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+    const blob = await response.blob();
+    const file = new File([blob], downloadName, { type: 'video/mp4' });
+
+    try {
+      await navigator.share({
+        title: video.title || 'MEDIS Video',
+        files: [file],
+      });
+      showToast('Video shared successfully', 'success');
+    } catch (shareErr) {
+      // Do not treat user dismissal of the native share sheet as an error.
+      if (shareErr && shareErr.name === 'AbortError') return;
+
+      // Fall back to downloading the fetched blob if OS share fails or gesture expires.
+      const blobUrl = URL.createObjectURL(blob);
+      _triggerBrowserDownload(blobUrl, downloadName);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      showToast('Direct share unavailable, downloading video instead', 'info');
+    }
+  } catch (_err) {
+    showToast('Failed to prepare video for sharing', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = SHARE_BTN_HTML;
+  }
+}
+
+// Open a floating share popover anchored to the clicked Share button.
+function _openShareMenu(video, anchorBtn) {
+  _closeShareMenu();
+
+  const menu = el('div', {
+    className: 'share-menu-popover',
+    attrs: { role: 'menu' },
+  });
+
+  const shareVideoItem = el('button', {
+    className: 'share-menu-item',
+    attrs: { type: 'button', role: 'menuitem' },
+    html: `
+      <span class="share-menu-item-icon">${ICONS.video}</span>
+      <span class="share-menu-item-text">
+        <span class="share-menu-item-title">Share Video</span>
+        <span class="share-menu-item-desc">Share or download .mp4</span>
+      </span>
+    `,
+  });
+
+  const shareLinkItem = el('button', {
+    className: 'share-menu-item',
+    attrs: { type: 'button', role: 'menuitem' },
+    html: `
+      <span class="share-menu-item-icon">${ICONS.link}</span>
+      <span class="share-menu-item-text">
+        <span class="share-menu-item-title">Share Link</span>
+        <span class="share-menu-item-desc">Copy MEDIS shared link</span>
+      </span>
+    `,
+  });
+
+  shareVideoItem.addEventListener('click', (e) => {
+    e.stopPropagation();
+    _closeShareMenu();
+    _shareVideoFile(video, anchorBtn);
+  });
+
+  shareLinkItem.addEventListener('click', (e) => {
+    e.stopPropagation();
+    _closeShareMenu();
+    _copyMedisShareLink(video, anchorBtn);
+  });
+
+  menu.append(shareVideoItem, shareLinkItem);
+  document.body.appendChild(menu);
+
+  // Position popover within viewport bounds (flip above button if near bottom edge).
+  const btnRect = anchorBtn.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  const gap = 8;
+
+  let top = btnRect.bottom + gap;
+  if (top + menuRect.height + gap > window.innerHeight && btnRect.top - menuRect.height - gap >= gap) {
+    top = btnRect.top - menuRect.height - gap;
+  }
+
+  let left = btnRect.left;
+  if (left + menuRect.width + gap > window.innerWidth) {
+    left = window.innerWidth - menuRect.width - gap;
+  }
+  if (left < gap) {
+    left = gap;
+  }
+
+  menu.style.top = `${top}px`;
+  menu.style.left = `${left}px`;
+
+  _activeShareMenu = menu;
+  _activeShareBtn = anchorBtn;
+  anchorBtn.classList.add('open');
+  anchorBtn.setAttribute('aria-expanded', 'true');
+
+  requestAnimationFrame(() => menu.classList.add('visible'));
+
+  const onDocClick = (e) => {
+    if (!menu.contains(e.target) && !anchorBtn.contains(e.target)) {
+      _closeShareMenu();
+    }
+  };
+
+  const onEsc = (e) => {
+    if (e.key === 'Escape') _closeShareMenu();
+  };
+
+  document.addEventListener('click', onDocClick);
+  document.addEventListener('keydown', onEsc);
+  window.addEventListener('scroll', _closeShareMenu, true);
+  window.addEventListener('resize', _closeShareMenu);
+
+  _shareMenuCleanup = () => {
+    document.removeEventListener('click', onDocClick);
+    document.removeEventListener('keydown', onEsc);
+    window.removeEventListener('scroll', _closeShareMenu, true);
+    window.removeEventListener('resize', _closeShareMenu);
+  };
+}
+
+// Create a video card DOM node from a video metadata object.
 export function createVideoCard(video) {
   const card = el('div', {
-    className: 'video-card group',
+    className: 'video-card',
     attrs: { id: `video-card-${video.id}` },
-    dataset: { videoId: video.id }
+    dataset: { videoId: video.id },
   });
 
   const thumbWrapper = el('div', { className: 'card-thumb-wrapper' });
 
   const placeholder = el('div', {
     className: 'card-video-placeholder',
-    dataset: { src: `/api/stream/${video.filename}` }
+    dataset: { src: `/api/stream/${video.filename}` },
   });
 
   if (video.thumbnailUrl && video.thumbnailUrl.trim() !== '') {
@@ -97,7 +352,7 @@ export function createVideoCard(video) {
 
   const playIcon = el('div', {
     className: 'play-icon-wrapper',
-    html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+    html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
   });
   placeholder.appendChild(playIcon);
   placeholder.addEventListener('click', _playVideo);
@@ -112,75 +367,93 @@ export function createVideoCard(video) {
   thumbWrapper.append(placeholder, badgesContainer);
 
   const info = el('div', { className: 'card-info-modern' });
-
-  const title = el('h3', { className: 'card-title-modern', text: video.title || 'Untitled Video' });
+  const title = el('h3', {
+    className: 'card-title-modern',
+    text: video.title || 'Untitled Video',
+  });
 
   const metaRow = el('div', { className: 'card-meta-row' });
   const date = el('span', { className: 'card-meta-item' });
   const dt = video.createdAt ? new Date(video.createdAt) : null;
-  date.textContent = dt && !isNaN(dt.getTime())
-    ? dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-    : '';
+  date.textContent =
+    dt && !isNaN(dt.getTime())
+      ? dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+      : '';
 
   metaRow.append(date);
 
+  // Add link to the original downloaded video source when URL is valid.
+  const safeOriginalUrl = _getSafeExternalUrl(video.originalUrl);
+  if (safeOriginalUrl) {
+    const sourceLink = el('a', {
+      className: 'card-source-link',
+      html: `<span>Source</span> ${ICONS.externalLink}`,
+      attrs: {
+        href: safeOriginalUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        title: 'Open original video link',
+      },
+    });
+    sourceLink.addEventListener('click', (e) => e.stopPropagation());
+    metaRow.append(sourceLink);
+  }
+
   const actionsRow = el('div', { className: 'card-actions-row' });
-  const copyBtn = _createCopyButton(video);
-  const deleteBtn = _createDeleteButton(video, card);
-  actionsRow.append(copyBtn, deleteBtn);
+  const shareBtn = _createShareButton(video);
+  const deleteBtn = _createDeleteButton(video);
+  actionsRow.append(shareBtn, deleteBtn);
 
   info.append(title, metaRow, actionsRow);
-
   card.append(thumbWrapper, info);
 
   return card;
 }
 
-function _createCopyButton(video) {
+// Create the Share button that toggles the Share Video / Share Link menu.
+function _createShareButton(video) {
   const btn = el('button', {
-    className: 'btn-action-clean btn-copy-clean',
-    html: ICONS.copy + ' <span>Share</span>',
-    attrs: { title: 'Copy Share Link', type: 'button' }
+    className: 'btn-action-clean btn-share-clean',
+    html: SHARE_BTN_HTML,
+    attrs: {
+      title: 'Share Video or MEDIS Link',
+      type: 'button',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+    },
   });
 
-  btn.addEventListener('click', async (e) => {
+  btn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (btn.disabled) return;
-    const shareLink = `${window.location.origin}/share/${video.id}`;
-    try {
-      const copied = await copyToClipboard(shareLink);
-      if (!copied) throw new Error('copy failed');
-      btn.disabled = true;
-      btn.classList.add('copied');
-      btn.innerHTML = ICONS.copied + ' <span>Copied!</span>';
-      showToast('Share link copied to clipboard', 'success');
-      setTimeout(() => {
-        btn.innerHTML = ICONS.copy + ' <span>Share</span>';
-        btn.classList.remove('copied');
-        btn.disabled = false;
-      }, 2000);
-    } catch (_e) {
-      showToast('Failed to copy link', 'error');
+
+    if (_activeShareBtn === btn) {
+      _closeShareMenu();
+    } else {
+      _openShareMenu(video, btn);
     }
   });
 
   return btn;
 }
 
-function _createDeleteButton(video, card) {
+// Create the Delete button that confirms via modal and calls the delete API.
+function _createDeleteButton(video) {
   const btn = el('button', {
     className: 'btn-action-clean btn-delete-clean',
     html: ICONS.trash + ' <span>Delete</span>',
-    attrs: { title: 'Delete Video', type: 'button' }
+    attrs: { title: 'Delete Video', type: 'button' },
   });
 
   btn.addEventListener('click', async (e) => {
     e.stopPropagation();
+    _closeShareMenu();
+
     const confirmed = await showConfirmModal(video.title || 'Untitled');
     if (!confirmed) return;
 
     btn.disabled = true;
-    btn.innerHTML = `<div class="spinner-inline"></div>`;
+    btn.innerHTML = '<div class="spinner-inline"></div>';
 
     try {
       await deleteVideo(video.id);

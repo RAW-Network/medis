@@ -1,6 +1,7 @@
+// Video library grid with batch infinite scrolling and real-time sync.
 import { $ } from '../utils/dom.js';
 import { fetchVideos } from '../api/client.js';
-import { setState, getState, subscribe } from '../state/store.js';
+import { setState, subscribe } from '../state/store.js';
 import { createVideoCard } from './VideoCard.js';
 
 let _grid;
@@ -13,6 +14,7 @@ let _sentinel = null;
 const EMPTY_HTML = '<p class="library-empty">Your library is empty. Start by downloading a video.</p>';
 const ERROR_HTML = '<p class="library-error">Failed to load video library.</p>';
 
+// Render the next batch of video cards above the scroll sentinel.
 function _appendNextBatch() {
   if (_displayedCount >= _allVideos.length) return;
 
@@ -37,6 +39,7 @@ function _appendNextBatch() {
   }
 }
 
+// Observe a bottom sentinel element to trigger incremental batch loading.
 function _setupSentinel() {
   if (!_sentinel) {
     _sentinel = document.createElement('div');
@@ -51,15 +54,19 @@ function _setupSentinel() {
     _scrollObserver.disconnect();
   }
 
-  _scrollObserver = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) {
-      _appendNextBatch();
-    }
-  }, { rootMargin: '300px' });
+  _scrollObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) {
+        _appendNextBatch();
+      }
+    },
+    { rootMargin: '300px' }
+  );
 
   _scrollObserver.observe(_sentinel);
 }
 
+// Reset grid DOM and render either empty state or first batch.
 function _renderVideos(videos) {
   _allVideos = videos || [];
   _displayedCount = 0;
@@ -74,6 +81,7 @@ function _renderVideos(videos) {
   _appendNextBatch();
 }
 
+// Prepend a newly completed download to the top of the grid.
 function _prependVideo(state) {
   const video = state.newVideo;
   if (!video || !video.id) return;
@@ -92,6 +100,7 @@ function _prependVideo(state) {
   setState('videos:updated', { completedCount: _allVideos.length });
 }
 
+// Animate and remove a deleted video card from the grid.
 function _handleVideoDeleted(state) {
   const videoId = state.deletedVideoId;
   if (!videoId) return;
@@ -117,12 +126,13 @@ function _handleVideoDeleted(state) {
   }
 }
 
+// Fetch the video library from the backend and render it.
 export async function refreshVideos() {
   try {
     const videos = await fetchVideos();
     setState('videos:updated', {
       videos,
-      completedCount: videos.length
+      completedCount: videos.length,
     });
     _renderVideos(videos);
   } catch (_error) {
@@ -130,6 +140,7 @@ export async function refreshVideos() {
   }
 }
 
+// Initialize grid reference, store subscriptions, and initial fetch.
 export function initVideoLibrary() {
   _grid = $('video-list');
 

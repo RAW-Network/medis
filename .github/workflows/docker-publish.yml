@@ -1,3 +1,4 @@
+# Build and push multi-arch Docker images to GHCR on package.json update or release
 name: Docker Image CI
 
 on:
@@ -51,6 +52,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Skip build if this version tag already exists
       - name: Check if image exists
         id: check_image
         run: |

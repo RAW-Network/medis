@@ -1,25 +1,22 @@
-/** Toast notification component for displaying temporary success or error messages */
+// Toast notification component with stack limit and auto-dismiss.
 import { $ } from '../utils/dom.js';
 import { ICONS } from '../utils/icons.js';
 
 let _container = null;
-
-/** Maximum visible toasts at once */
 const MAX_TOASTS = 3;
 
-/** Icon mapping for toast types */
 const ICON_MAP = {
   success: ICONS.success,
   error: ICONS.error,
-  info: ICONS.info
+  info: ICONS.info,
 };
 
-/** Initialise the toast system by caching the container element */
+// Cache the toast container element.
 export function initToast() {
   _container = $('toast-container');
 }
 
-/** Show a toast notification */
+// Display a toast notification for `duration` ms (<= 0 stays open).
 export function showToast(message, type = 'info', duration = 4000) {
   if (!_container) _container = $('toast-container');
   if (!_container) return;
@@ -41,7 +38,7 @@ export function showToast(message, type = 'info', duration = 4000) {
   }
 }
 
-/** Remove a toast with fade-out */
+// Fade out and remove a toast from the DOM.
 function _removeToast(toast) {
   if (!toast || !toast.parentNode) return;
   toast.classList.remove('show');
@@ -50,7 +47,7 @@ function _removeToast(toast) {
   }, 250);
 }
 
-/** Enforce max toast limit — remove oldest if over limit */
+// Evict the oldest toast when at capacity.
 function _enforceMaxToasts() {
   const toasts = _container.querySelectorAll('.toast');
   if (toasts.length >= MAX_TOASTS) {

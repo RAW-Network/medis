@@ -1,4 +1,4 @@
-/** Custom error class for handling operational errors with status codes */
+// Operational error class carrying an HTTP status code.
 class CustomError extends Error {
   constructor(message, statusCode) {
     super(message);

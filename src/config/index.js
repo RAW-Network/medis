@@ -1,10 +1,11 @@
-/** Centralized configuration module loading environment variables */
+// Centralized configuration loaded from environment variables.
 const path = require('path');
 require('dotenv').config({ quiet: true });
 
 const baseDataPath = path.resolve(__dirname, '../../data');
 const baseCookiesPath = path.resolve(__dirname, '../../cookies');
 
+// Parse a positive integer from env; returns null for unset/invalid values (no limit).
 function parsePositiveIntOrNull(value) {
   if (value === undefined || value === null || value === '') return null;
   const n = parseInt(value, 10);
@@ -22,7 +23,7 @@ const config = {
   dbPath: path.join(baseDataPath, 'medis.db'),
   videosPath: path.join(baseDataPath, 'videos'),
   thumbnailsPath: path.join(baseDataPath, 'thumbnail'),
-  cookiesPath: baseCookiesPath
+  cookiesPath: baseCookiesPath,
 };
 
 module.exports = config;

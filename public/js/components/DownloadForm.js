@@ -1,17 +1,16 @@
-/** Form component for handling input and submission of new download requests */
+// Download URL input form with validation, loading indicator, and cooldown timer.
 import { $ } from '../utils/dom.js';
 import { triggerDownload } from '../api/client.js';
 import { showToast } from './Toast.js';
 
-/** @type {HTMLInputElement} */ let _input;
-/** @type {HTMLButtonElement} */ let _btn;
-/** @type {HTMLElement} */ let _loading;
+let _input;
+let _btn;
+let _loading;
 
-/** Cooldown duration in milliseconds */
 const COOLDOWN_MS = 3000;
 let _cooldownTimer = null;
 
-/** Submit the current URL for download */
+// Submit the entered URL to the download API.
 async function _handleDownload() {
   const url = _input.value.trim();
   if (!url) {
@@ -35,7 +34,7 @@ async function _handleDownload() {
   }
 }
 
-/** Start a cooldown period after successful submission */
+// Temporarily disable the submit button with a countdown after queuing a URL.
 function _startCooldown() {
   if (_cooldownTimer) clearInterval(_cooldownTimer);
 
@@ -57,10 +56,10 @@ function _startCooldown() {
   }, 1000);
 }
 
-/** Initialise the form by binding DOM elements and events */
+// Cache form elements and bind click and Enter-key listeners.
 export function initDownloadForm() {
-  _input   = /** @type {HTMLInputElement} */ ($('video-url'));
-  _btn     = /** @type {HTMLButtonElement} */ ($('download-btn'));
+  _input = $('video-url');
+  _btn = $('download-btn');
   _loading = $('loading-indicator');
 
   _btn.addEventListener('click', _handleDownload);

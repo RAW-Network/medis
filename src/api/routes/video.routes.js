@@ -1,6 +1,11 @@
-/** Express router for video-related endpoints */
+// Routes for video download, listing, deletion, and streaming.
 const express = require('express');
-const { downloadVideo, getVideos, deleteVideo, streamVideo } = require('../controllers/video.controller');
+const {
+  downloadVideo,
+  getVideos,
+  deleteVideo,
+  streamVideo,
+} = require('../controllers/video.controller');
 const { validateId } = require('../middlewares/validator');
 
 const router = express.Router();

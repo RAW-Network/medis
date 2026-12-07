@@ -1,39 +1,44 @@
-/** Global application state store using a simple pub/sub model */
+// Lightweight pub/sub global state store.
 const _listeners = {};
 
 const _state = {
   videos: [],
   downloadingCount: 0,
   completedCount: 0,
-  versions: { medis: 'loading...', ytdlp: 'loading...' }
+  versions: { medis: 'loading...', ytdlp: 'loading...' },
 };
 
-/** Get a shallow copy of the current state (or a specific key) */
+// Get a single state property or a shallow copy of the full state.
 export function getState(key) {
   if (key !== undefined) return _state[key];
   return { ..._state };
 }
 
-/** Update one or more state properties and emit the corresponding event */
+// Merge partial updates into state and notify subscribers of `event`.
 export function setState(event, partial) {
   Object.assign(_state, partial);
   _emit(event);
 }
 
-/** Subscribe to a state event */
+// Subscribe to a store event; returns an unsubscribe function.
 export function subscribe(event, callback) {
   if (!_listeners[event]) _listeners[event] = [];
   _listeners[event].push(callback);
   return () => {
-    _listeners[event] = _listeners[event].filter(cb => cb !== callback);
+    _listeners[event] = _listeners[event].filter((cb) => cb !== callback);
   };
 }
 
-/** Emit an event to all subscribers */
+// Invoke all handlers registered for `event`.
 function _emit(event) {
   const handlers = _listeners[event];
   if (!handlers) return;
+
   for (const fn of handlers) {
-    try { fn(_state); } catch (e) { console.error(`[Store] Error in ${event} handler:`, e); }
+    try {
+      fn(_state);
+    } catch (e) {
+      console.error(`[Store] Error in ${event} handler:`, e);
+    }
   }
 }

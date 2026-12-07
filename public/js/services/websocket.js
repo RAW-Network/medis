@@ -1,12 +1,11 @@
-/** WebSocket service for real-time bi-directional communication with the backend */
+// Socket.IO client service routing real-time backend events into the store.
 import { getState, setState } from '../state/store.js';
 import { showToast } from '../components/Toast.js';
 
 let _socket = null;
 
-/** Establish a WebSocket connection and set up message routing via Socket.IO */
+// Connect to Socket.IO and listen for server messages.
 export function connect() {
-  // Initialize Socket.IO client
   _socket = io();
 
   _socket.on('connect', () => {
@@ -32,7 +31,7 @@ export function connect() {
           progressPercent: data.percent,
           progressMessage: data.message,
           speed: data.speed,
-          eta: data.eta
+          eta: data.eta,
         });
         break;
       case 'downloadComplete':
@@ -51,7 +50,7 @@ export function connect() {
   });
 }
 
-/** Handle a 'status' WebSocket message */
+// Update active/queued download counters and schedule hiding progress when idle.
 function _handleStatus(data) {
   const queued = data.queueSize || 0;
   const active = data.activeDownloads || 0;
@@ -62,7 +61,7 @@ function _handleStatus(data) {
   }
 }
 
-/** Handle a 'downloadComplete' WebSocket message — prepend video directly */
+// Notify user, prepend the newly downloaded video card, and hide the progress bar.
 function _handleDownloadComplete(data) {
   const title = (data.video && data.video.title) ? data.video.title : 'Completed';
   showToast(`Downloaded: ${title}`, 'success');
@@ -71,6 +70,5 @@ function _handleDownloadComplete(data) {
     setState('video:prepend', { newVideo: data.video });
   }
 
-  // Immediately dismiss progress bar on completion
   setState('progress:hide', {});
 }

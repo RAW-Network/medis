@@ -1,4 +1,6 @@
-/* Main application layout settings like header and grid */
+/* Page shell layout: header, main container, video grid, footer, and breakpoints */
+
+/* Sticky header */
 .app-header-modern {
   position: sticky;
   top: 0;
@@ -23,6 +25,7 @@
   align-items: center;
 }
 
+/* Header brand */
 .brand-wrapper {
   display: flex;
   align-items: center;
@@ -74,6 +77,7 @@
   opacity: 0.85;
 }
 
+/* Main container */
 .main-layout-modern {
   width: 100%;
   padding: 48px 24px 80px 24px;
@@ -87,7 +91,7 @@
   gap: 48px;
 }
 
-/* Modern Library Grid */
+/* Video library grid */
 .library-section-modern {
   display: flex;
   flex-direction: column;
@@ -141,6 +145,7 @@
   white-space: nowrap;
 }
 
+/* Responsive breakpoints */
 @media (max-width: 1280px) {
   .modern-video-grid {
     grid-template-columns: repeat(4, 1fr);
@@ -157,16 +162,20 @@
   .header-content-modern, .footer-container-modern {
     padding: 0 20px;
   }
+
   .main-layout-modern {
     padding: 40px 20px 60px 20px;
   }
+
   .modern-video-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
+
   .brand-name {
     display: none;
   }
+
   .library-subheader {
     gap: 16px;
   }
@@ -176,22 +185,24 @@
   .header-content-modern, .footer-container-modern {
     padding: 0 16px;
   }
+
   .main-layout-modern {
     padding: 28px 16px 60px 16px;
   }
-  .brand-name {
-    display: none;
-  }
+
   .container-modern {
     gap: 28px;
   }
+
   .modern-video-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
+
   .header-stats-group {
     gap: 8px;
   }
+
   .stats-badge-modern {
     padding: 4px 10px;
     gap: 6px;

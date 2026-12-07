@@ -1,55 +1,45 @@
-/* CSS variables definition for global color themes and sizing */
+/* Global theme variables for colors, typography, layout, and transitions */
+
 :root {
-  /* Color Palette - Modern Clean Dark Theme */
+  /* Surfaces */
   --bg-main: #030712;
   --bg-surface: #0f172a;
   --bg-card: rgba(15, 23, 42, 0.5);
   --bg-card-hover: rgba(30, 41, 59, 0.7);
-  
-  /* Primary Soft Blue Accent */
+
+  /* Brand & accent colors */
   --color-primary: #38bdf8;
   --color-primary-soft: #7dd3fc;
   --color-primary-glow: rgba(56, 189, 248, 0.1);
-  --color-primary-dark: #0284c7;
-  
-  /* Accent Colors */
   --color-accent: #818cf8;
-  --color-accent-soft: #a5b4fc;
-  --color-accent-glow: rgba(129, 140, 248, 0.1);
 
-  /* Status Colors */
+  /* Status colors */
   --color-success: #10b981;
   --color-success-soft: #34d399;
-  --color-success-glow: rgba(16, 185, 129, 0.1);
-  
   --color-error: #f43f5e;
   --color-error-soft: #fb7185;
   --color-error-glow: rgba(244, 63, 94, 0.1);
-  
-  --color-warning: #f59e0b;
-  --color-warning-soft: #fbbf24;
 
-  /* Text Colors */
+  /* Text colors */
   --text-main: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  
+
   /* Borders */
   --border-color: rgba(255, 255, 255, 0.06);
   --border-color-hover: rgba(255, 255, 255, 0.12);
   --border-color-focus: rgba(59, 130, 246, 0.5);
 
-  /* Fonts */
+  /* Typography */
   --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  
-  /* Layout */
+
+  /* Layout & radii */
   --max-width: 1300px;
   --header-height: 76px;
-  --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  
-  /* Clean Snappy Transitions */
+
+  /* Transitions */
   --transition-smooth: all 0.2s cubic-bezier(0.2, 0, 0, 1);
 }

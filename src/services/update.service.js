@@ -1,16 +1,19 @@
-/** Service for handling automatic updates of yt-dlp */
+// Scheduled yt-dlp self-update service.
 const { exec } = require('child_process');
 const YTDlpWrap = require('yt-dlp-wrap').default;
 const config = require('../config');
 
 const ytdlp = new YTDlpWrap(config.ytdlpPath);
 
+// Run `yt-dlp --update` and log the result.
 const checkForUpdates = async () => {
   console.log('[Updater] Running scheduled check for yt-dlp');
+
   try {
     const currentVersion = (await ytdlp.getVersion()).trim();
+
     await new Promise((resolve, reject) => {
-      const child = exec('yt-dlp --update', (error, stdout, stderr) => {
+      exec('yt-dlp --update', (error, stdout, stderr) => {
         if (error) {
           console.error(`[Updater] ERROR: Update check failed. Stderr: ${stderr.trim()}`);
           return reject(error);
@@ -21,15 +24,17 @@ const checkForUpdates = async () => {
         } else {
           console.log(`[Updater] SUCCESS: yt-dlp updated successfully. Output: ${stdout.trim()}`);
         }
+
         resolve();
       });
     });
   } catch (error) {
-    console.error(`[Updater] FATAL: An exception occurred during the update process`, error);
+    console.error('[Updater] FATAL: An exception occurred during the update process', error);
   }
 };
 
+// Check once 60s after boot, then every 24 hours.
 exports.scheduleYtdlpUpdate = () => {
-  setTimeout(checkForUpdates, 60 * 1000); 
+  setTimeout(checkForUpdates, 60 * 1000);
   setInterval(checkForUpdates, 24 * 60 * 60 * 1000);
 };
