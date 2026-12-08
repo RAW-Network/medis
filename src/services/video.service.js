@@ -6,14 +6,115 @@ const CustomError = require('../utils/CustomError');
 const websocketService = require('./websocket.service');
 const videoRepository = require('../repositories/video.repository');
 
+const _durationCache = new Map();
+
+// Read the on-disk size (bytes) of a stored video file; returns null if unavailable.
+function getFileSize(filename) {
+  if (!filename) return null;
+  try {
+    return fs.statSync(path.join(config.videosPath, path.basename(filename))).size;
+  } catch (_err) {
+    return null;
+  }
+}
+
+// Parse MP4 moov/mvhd atoms to extract duration in seconds without spawning ffprobe.
+function readMp4Duration(filePath) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    const fileSize = fs.fstatSync(fd).size;
+    const hdr = Buffer.alloc(16);
+
+    const findMvhd = (start, end) => {
+      let pos = start;
+      while (pos + 8 <= end) {
+        const bytesRead = fs.readSync(fd, hdr, 0, Math.min(16, end - pos), pos);
+        if (bytesRead < 8) break;
+
+        let boxSize = hdr.readUInt32BE(0);
+        const boxType = hdr.toString('ascii', 4, 8);
+        let headerSize = 8;
+
+        if (boxSize === 1 && bytesRead >= 16) {
+          boxSize = Number(hdr.readBigUInt64BE(8));
+          headerSize = 16;
+        } else if (boxSize === 0) {
+          boxSize = end - pos;
+        }
+
+        if (boxSize < headerSize || pos + boxSize > end) break;
+
+        if (boxType === 'moov') {
+          const found = findMvhd(pos + headerSize, pos + boxSize);
+          if (found !== null) return found;
+        } else if (boxType === 'mvhd') {
+          const bodyLen = Math.min(32, boxSize - headerSize);
+          const buf = Buffer.alloc(bodyLen);
+          fs.readSync(fd, buf, 0, bodyLen, pos + headerSize);
+
+          const version = buf[0];
+          if (version === 1 && buf.length >= 32) {
+            const timescale = buf.readUInt32BE(20);
+            const duration = Number(buf.readBigUInt64BE(24));
+            return timescale > 0 ? duration / timescale : null;
+          }
+          if (version === 0 && buf.length >= 20) {
+            const timescale = buf.readUInt32BE(12);
+            const duration = buf.readUInt32BE(16);
+            return timescale > 0 ? duration / timescale : null;
+          }
+          return null;
+        }
+
+        pos += boxSize;
+      }
+      return null;
+    };
+
+    return findMvhd(0, fileSize);
+  } catch (_err) {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try {
+        fs.closeSync(fd);
+      } catch (_closeErr) {
+        // Ignore close errors.
+      }
+    }
+  }
+}
+
+// Read cached duration (seconds) of a stored MP4 file; returns null if unavailable.
+function getVideoDuration(filename) {
+  if (!filename) return null;
+  const safeName = path.basename(filename);
+  if (_durationCache.has(safeName)) {
+    return _durationCache.get(safeName);
+  }
+  const duration = readMp4Duration(path.join(config.videosPath, safeName));
+  if (duration !== null) {
+    _durationCache.set(safeName, duration);
+  }
+  return duration;
+}
+
+exports.getFileSize = getFileSize;
+exports.getVideoDuration = getVideoDuration;
+
 // Get a single video record by UUID.
 exports.getVideoById = (id) => {
   return videoRepository.findById(id);
 };
 
-// Get all saved videos newest-first.
+// Get all saved videos newest-first, enriched with current file size and duration.
 exports.getAllVideos = () => {
-  return videoRepository.findAll();
+  return videoRepository.findAll().map((video) => ({
+    ...video,
+    fileSize: getFileSize(video.filename),
+    duration: getVideoDuration(video.filename),
+  }));
 };
 
 // Save a newly downloaded video record.
@@ -59,6 +160,9 @@ exports.deleteVideoById = (id) => {
 
   try {
     executeDelete();
+    if (video.filename) {
+      _durationCache.delete(path.basename(video.filename));
+    }
     websocketService.broadcast({
       type: 'VIDEO_DELETED',
       payload: { id },

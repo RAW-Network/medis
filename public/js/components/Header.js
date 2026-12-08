@@ -142,6 +142,8 @@ export function initHeader() {
 
   subscribe('status:updated', (state) => {
     _downloadingCountEl.textContent = state.downloadingCount;
+    const pill = $('downloading-pill');
+    if (pill) pill.classList.toggle('is-active', state.downloadingCount > 0);
     const icon = document.querySelector('.icon-downloading');
     if (icon) {
       if (state.downloadingCount > 0) {
@@ -154,7 +156,20 @@ export function initHeader() {
 
   subscribe('videos:updated', (state) => {
     _completedCountEl.textContent = state.completedCount;
+    const libraryCount = $('library-count');
+    if (libraryCount) {
+      const n = Number(state.completedCount) || 0;
+      libraryCount.textContent = `${n} ${n === 1 ? 'video' : 'videos'}`;
+    }
   });
+
+  // Show a subtle header border once the page is scrolled.
+  const header = $('app-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 4);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 
   subscribe('progress:updated', (state) => {
     _setProgress(state.progressPercent, state.progressMessage, state.speed, state.eta);

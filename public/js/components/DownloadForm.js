@@ -15,10 +15,13 @@ async function _handleDownload() {
   const url = _input.value.trim();
   if (!url) {
     showToast('Please enter a video URL', 'error');
+    _input.focus();
     return;
   }
 
   _btn.disabled = true;
+  _btn.classList.add('is-loading');
+  _btn.setAttribute('aria-busy', 'true');
   _loading.classList.remove('hidden');
 
   try {
@@ -30,6 +33,8 @@ async function _handleDownload() {
     showToast(error.message, 'error');
     _btn.disabled = false;
   } finally {
+    _btn.classList.remove('is-loading');
+    _btn.removeAttribute('aria-busy');
     _loading.classList.add('hidden');
   }
 }

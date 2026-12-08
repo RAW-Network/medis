@@ -5,8 +5,10 @@ import { copyToClipboard } from '../utils/clipboard.js';
 import { showToast } from './Toast.js';
 import { showConfirmModal } from './Modal.js';
 import { deleteVideo } from '../api/client.js';
+import { formatBytes, formatDate } from '../utils/format.js';
 
-const SHARE_BTN_HTML = `${ICONS.share} <span>Share</span> ${ICONS.chevronDown}`;
+const SHARE_BTN_HTML = `${ICONS.share}<span>Share</span>${ICONS.chevronDown}`;
+const DELETE_BTN_HTML = `${ICONS.trash}<span>Delete</span>`;
 
 // Active floating share popover state (single instance across all cards).
 let _activeShareMenu = null;
@@ -46,19 +48,26 @@ function _playVideo(event) {
 
   if (!modal || !videoPlayer) return;
 
+  const previousFocus = document.activeElement;
+
   videoPlayer.src = videoSrc;
   modal.classList.remove('hidden');
   requestAnimationFrame(() => modal.classList.add('visible'));
   document.body.style.overflow = 'hidden';
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
 
   const closeModal = () => {
     videoPlayer.pause();
-    videoPlayer.src = '';
+    videoPlayer.removeAttribute('src');
+    videoPlayer.load();
     document.body.style.overflow = '';
     modal.classList.remove('visible');
     setTimeout(() => {
       modal.classList.add('hidden');
-    }, 220);
+    }, 200);
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus({ preventScroll: true });
+    }
     closeBtn.removeEventListener('click', closeModal);
     modal.removeEventListener('click', onOverlayClick);
     document.removeEventListener('keydown', onEsc);
@@ -168,7 +177,7 @@ async function _copyMedisShareLink(video, btn) {
 
     btn.disabled = true;
     btn.classList.add('copied');
-    btn.innerHTML = ICONS.copied + ' <span>Copied!</span>';
+    btn.innerHTML = `${ICONS.copied}<span>Copied!</span>`;
     showToast('MEDIS share link copied to clipboard', 'success');
 
     setTimeout(() => {
@@ -196,7 +205,7 @@ async function _shareVideoFile(video, btn) {
   }
 
   btn.disabled = true;
-  btn.innerHTML = '<div class="spinner-inline"></div>';
+  btn.innerHTML = '<span class="spinner-inline" aria-hidden="true"></span><span>Preparing</span>';
 
   try {
     const response = await fetch(streamUrl);
@@ -238,28 +247,26 @@ function _openShareMenu(video, anchorBtn) {
     attrs: { role: 'menu' },
   });
 
+  const videoActionLabel = _canNativeShareVideoFile() ? 'Share Video' : 'Download MP4';
+
   const shareVideoItem = el('button', {
     className: 'share-menu-item',
-    attrs: { type: 'button', role: 'menuitem' },
-    html: `
-      <span class="share-menu-item-icon">${ICONS.video}</span>
-      <span class="share-menu-item-text">
-        <span class="share-menu-item-title">Share Video</span>
-        <span class="share-menu-item-desc">Share or download .mp4</span>
-      </span>
-    `,
+    attrs: {
+      type: 'button',
+      role: 'menuitem',
+      title: 'Share or download video',
+    },
+    html: `${ICONS.video}<span>${videoActionLabel}</span>`,
   });
 
   const shareLinkItem = el('button', {
     className: 'share-menu-item',
-    attrs: { type: 'button', role: 'menuitem' },
-    html: `
-      <span class="share-menu-item-icon">${ICONS.link}</span>
-      <span class="share-menu-item-text">
-        <span class="share-menu-item-title">Share Link</span>
-        <span class="share-menu-item-desc">Copy MEDIS shared link</span>
-      </span>
-    `,
+    attrs: {
+      type: 'button',
+      role: 'menuitem',
+      title: 'Share MEDIS embeded link',
+    },
+    html: `${ICONS.link}<span>Copy Link</span>`,
   });
 
   shareVideoItem.addEventListener('click', (e) => {
@@ -277,26 +284,33 @@ function _openShareMenu(video, anchorBtn) {
   menu.append(shareVideoItem, shareLinkItem);
   document.body.appendChild(menu);
 
-  // Position popover within viewport bounds (flip above button if near bottom edge).
+  // Position popover aligned to the Share button, flipping above if near viewport bottom.
   const btnRect = anchorBtn.getBoundingClientRect();
-  const menuRect = menu.getBoundingClientRect();
-  const gap = 8;
+  const minWidth = Math.max(144, Math.round(btnRect.width));
+  menu.style.minWidth = `${minWidth}px`;
 
+  const menuRect = menu.getBoundingClientRect();
+  const gap = 6;
+  const edgePad = 10;
+
+  let isAbove = false;
   let top = btnRect.bottom + gap;
-  if (top + menuRect.height + gap > window.innerHeight && btnRect.top - menuRect.height - gap >= gap) {
+  if (top + menuRect.height + edgePad > window.innerHeight && btnRect.top - menuRect.height - gap >= edgePad) {
     top = btnRect.top - menuRect.height - gap;
+    isAbove = true;
   }
 
   let left = btnRect.left;
-  if (left + menuRect.width + gap > window.innerWidth) {
-    left = window.innerWidth - menuRect.width - gap;
+  if (left + menuRect.width + edgePad > window.innerWidth) {
+    left = btnRect.right - menuRect.width;
   }
-  if (left < gap) {
-    left = gap;
+  if (left < edgePad) {
+    left = edgePad;
   }
 
   menu.style.top = `${top}px`;
   menu.style.left = `${left}px`;
+  if (isAbove) menu.classList.add('from-bottom');
 
   _activeShareMenu = menu;
   _activeShareBtn = anchorBtn;
@@ -328,18 +342,30 @@ function _openShareMenu(video, anchorBtn) {
   };
 }
 
+// Create a small metadata item (icon + text).
+function _createMetaItem(icon, text, attrs = {}) {
+  const item = el('li', { className: 'card-meta-item', attrs });
+  item.innerHTML = icon;
+  item.appendChild(document.createTextNode(text));
+  return item;
+}
+
 // Create a video card DOM node from a video metadata object.
 export function createVideoCard(video) {
-  const card = el('div', {
+  const titleText = video.title || 'Untitled Video';
+
+  const card = el('article', {
     className: 'video-card',
     attrs: { id: `video-card-${video.id}` },
     dataset: { videoId: video.id },
   });
 
-  const thumbWrapper = el('div', { className: 'card-thumb-wrapper' });
+  // Thumbnail (click/Enter to play in modal).
+  const thumbWrapper = el('div', { className: 'card-thumb' });
 
-  const placeholder = el('div', {
-    className: 'card-video-placeholder',
+  const placeholder = el('button', {
+    className: 'card-play',
+    attrs: { type: 'button', 'aria-label': `Play ${titleText}` },
     dataset: { src: `/api/stream/${video.filename}` },
   });
 
@@ -350,56 +376,65 @@ export function createVideoCard(video) {
     placeholder.classList.add('no-thumbnail');
   }
 
-  const playIcon = el('div', {
-    className: 'play-icon-wrapper',
-    html: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
-  });
+  const playIcon = el('span', { className: 'card-play-icon', html: ICONS.play });
   placeholder.appendChild(playIcon);
   placeholder.addEventListener('click', _playVideo);
 
-  const badgesContainer = el('div', { className: 'card-badges-overlay' });
+  const badgesContainer = el('div', { className: 'card-badges' });
   const resLabel = _getResolutionLabel(video.width, video.height);
   if (resLabel) {
-    const resBadge = el('span', { className: 'badge-pill badge-res', text: resLabel });
+    const resBadge = el('span', {
+      className: 'badge-res',
+      text: resLabel,
+      attrs: { title: `${video.width}×${video.height}` },
+    });
     badgesContainer.appendChild(resBadge);
   }
 
   thumbWrapper.append(placeholder, badgesContainer);
 
-  const info = el('div', { className: 'card-info-modern' });
+  // Body: title, metadata, actions.
+  const info = el('div', { className: 'card-body' });
   const title = el('h3', {
-    className: 'card-title-modern',
-    text: video.title || 'Untitled Video',
+    className: 'card-title',
+    text: titleText,
+    attrs: { title: titleText },
   });
 
-  const metaRow = el('div', { className: 'card-meta-row' });
-  const date = el('span', { className: 'card-meta-item' });
-  const dt = video.createdAt ? new Date(video.createdAt) : null;
-  date.textContent =
-    dt && !isNaN(dt.getTime())
-      ? dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-      : '';
+  const metaRow = el('div', { className: 'card-meta' });
+  const metaList = el('ul', { className: 'card-meta-list' });
 
-  metaRow.append(date);
+  const dateText = formatDate(video.createdAt);
+  if (dateText) {
+    metaList.append(_createMetaItem(ICONS.calendar, dateText, { title: 'Downloaded on' }));
+  }
+
+  const sizeText = formatBytes(video.fileSize);
+  if (sizeText) {
+    metaList.append(_createMetaItem(ICONS.hardDrive, sizeText, { title: 'File size' }));
+  }
+
+  metaRow.append(metaList);
 
   // Add link to the original downloaded video source when URL is valid.
   const safeOriginalUrl = _getSafeExternalUrl(video.originalUrl);
   if (safeOriginalUrl) {
     const sourceLink = el('a', {
       className: 'card-source-link',
-      html: `<span>Source</span> ${ICONS.externalLink}`,
+      html: `<span>Source</span>${ICONS.externalLink}`,
       attrs: {
         href: safeOriginalUrl,
         target: '_blank',
         rel: 'noopener noreferrer',
         title: 'Open original video link',
+        'aria-label': `Open original source of ${titleText}`,
       },
     });
     sourceLink.addEventListener('click', (e) => e.stopPropagation());
     metaRow.append(sourceLink);
   }
 
-  const actionsRow = el('div', { className: 'card-actions-row' });
+  const actionsRow = el('div', { className: 'card-actions' });
   const shareBtn = _createShareButton(video);
   const deleteBtn = _createDeleteButton(video);
   actionsRow.append(shareBtn, deleteBtn);
@@ -413,7 +448,7 @@ export function createVideoCard(video) {
 // Create the Share button that toggles the Share Video / Share Link menu.
 function _createShareButton(video) {
   const btn = el('button', {
-    className: 'btn-action-clean btn-share-clean',
+    className: 'btn-action btn-share',
     html: SHARE_BTN_HTML,
     attrs: {
       title: 'Share Video or MEDIS Link',
@@ -440,8 +475,8 @@ function _createShareButton(video) {
 // Create the Delete button that confirms via modal and calls the delete API.
 function _createDeleteButton(video) {
   const btn = el('button', {
-    className: 'btn-action-clean btn-delete-clean',
-    html: ICONS.trash + ' <span>Delete</span>',
+    className: 'btn-action btn-delete',
+    html: DELETE_BTN_HTML,
     attrs: { title: 'Delete Video', type: 'button' },
   });
 
@@ -449,11 +484,11 @@ function _createDeleteButton(video) {
     e.stopPropagation();
     _closeShareMenu();
 
-    const confirmed = await showConfirmModal(video.title || 'Untitled');
+    const confirmed = await showConfirmModal(video);
     if (!confirmed) return;
 
     btn.disabled = true;
-    btn.innerHTML = '<div class="spinner-inline"></div>';
+    btn.innerHTML = '<span class="spinner-inline" aria-hidden="true"></span><span>Deleting</span>';
 
     try {
       await deleteVideo(video.id);
@@ -461,7 +496,7 @@ function _createDeleteButton(video) {
     } catch (error) {
       showToast(error.message || 'Failed to delete video', 'error');
       btn.disabled = false;
-      btn.innerHTML = ICONS.trash + ' <span>Delete</span>';
+      btn.innerHTML = DELETE_BTN_HTML;
     }
   });
 

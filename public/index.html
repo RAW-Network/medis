@@ -4,9 +4,10 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#070a13">
-  <meta name="description" content="Self-hosted media platform powered by yt-dlp">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d19">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="MEDIS — Media Embedding Delivery for Interactive Sharing. Self-hosted media platform powered by yt-dlp">
   <title>MEDIS | Media Downloader</title>
 
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -25,189 +26,227 @@
 </head>
 
 <body>
-  <!-- Background grid overlay -->
-  <div class="bg-grid-pattern"></div>
+  <!-- Ambient background light -->
+  <div class="bg-ambient" aria-hidden="true"></div>
 
-  <!-- Header: brand navigation and live queue/saved stats -->
-  <header class="app-header-modern">
-    <div class="header-content-modern">
-      <button id="brand-btn" class="brand-wrapper" type="button" title="Go to home">
-        <div class="brand-logo-container">
-          <img src="/favicon.ico" alt="MEDIS" class="brand-logo-img">
-        </div>
+  <!-- Header: brand and live queue/saved stats -->
+  <header class="app-header" id="app-header">
+    <div class="header-inner">
+      <a id="brand-btn" class="brand" href="/" title="Go to home" aria-label="MEDIS home">
+        <span class="brand-logo">
+          <img src="/favicon.ico" alt="" width="32" height="32">
+        </span>
         <span class="brand-name">MEDIS</span>
-      </button>
+      </a>
 
-      <div class="header-stats-group">
-        <div class="stats-badge-modern badge-downloading">
-          <div class="badge-icon-wrapper active">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon-downloading">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <polyline points="19 12 12 19 5 12"></polyline>
+      <div class="header-stats" role="status" aria-live="polite">
+        <div class="status-pill status-pill--downloading" id="downloading-pill" title="Active and queued downloads">
+          <span class="status-pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-downloading">
+              <line x1="12" y1="4" x2="12" y2="17"></line>
+              <polyline points="18 11 12 17 6 11"></polyline>
+              <line x1="5" y1="21" x2="19" y2="21"></line>
             </svg>
-          </div>
-          <span class="stats-value" id="downloading-count">0</span>
-          <span class="stats-label">Downloading</span>
+          </span>
+          <span class="status-pill-value" id="downloading-count">0</span>
+          <span class="status-pill-label">Downloading</span>
         </div>
 
-        <div class="stats-badge-modern badge-saved">
-          <div class="badge-icon-wrapper completed">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon-saved">
+        <div class="status-pill status-pill--saved" title="Videos saved in your library">
+          <span class="status-pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-saved">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-          </div>
-          <span class="stats-value" id="completed-count">0</span>
-          <span class="stats-label">Saved</span>
+          </span>
+          <span class="status-pill-value" id="completed-count">0</span>
+          <span class="status-pill-label">Saved</span>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="main-layout-modern">
-    <div class="container-modern">
+  <main class="main">
+    <div class="container">
 
       <!-- Hero section and URL download form -->
-      <section class="search-hero-section">
-        <div class="hero-text-center">
-          <h1 class="gradient-title">MEDIS</h1>
-          <p class="hero-subtitle">Media Embedding Delivery for Interactive Sharing</p>
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 class="hero-title" id="hero-title">MEDIS</h1>
+        <p class="hero-tagline">Media Embedding Delivery for Interactive Sharing</p>
 
-          <div class="hero-features-row">
-            <div class="feature-tag">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span>Fast Fetch</span>
-            </div>
-            <div class="feature-tag-divider"></div>
-            <div class="feature-tag">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-              <span>Auto Mux</span>
-            </div>
-            <div class="feature-tag-divider"></div>
-            <div class="feature-tag">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
-                <circle cx="18" cy="5" r="3"></circle>
-                <circle cx="6" cy="12" r="3"></circle>
-                <circle cx="18" cy="19" r="3"></circle>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-              </svg>
-              <span>Instant Share</span>
-            </div>
-          </div>
+        <ul class="hero-features" aria-label="Features">
+          <li class="hero-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 14 4-4"></path>
+              <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+            </svg>
+            <span>Fast Fetch</span>
+          </li>
+          <li class="hero-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+              <line x1="16" y1="8" x2="2" y2="22"></line>
+            </svg>
+            <span>Low Size</span>
+          </li>
+          <li class="hero-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span>Easy Share</span>
+          </li>
+        </ul>
 
-          <p class="hero-badge">Self-hosted media platform powered by yt-dlp</p>
-        </div>
+        <p class="hero-description">
+          Paste a link to download, organize, and share your media anywhere
+        </p>
 
-        <div class="search-form-wrapper">
-          <div class="search-input-group">
-            <div class="input-icon-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="hero-form">
+          <div class="url-bar">
+            <div class="url-field">
+              <svg class="url-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
               </svg>
+              <label for="video-url" class="visually-hidden">Video URL</label>
+              <input class="url-input" id="video-url" type="url" inputmode="url"
+                placeholder="Paste a video link (YouTube, Instagram, TikTok, X…)" autocomplete="off"
+                spellcheck="false" enterkeyhint="go">
             </div>
-            <input class="modern-url-input" id="video-url" type="url" inputmode="url"
-              placeholder="Paste a link (YouTube, Instagram, TikTok, Twitter...)" autocomplete="off" spellcheck="false">
-            <button class="modern-download-button" id="download-btn" type="button">
+            <button class="btn-download" id="download-btn" type="button">
+              <svg class="btn-download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
               <span>Download</span>
             </button>
           </div>
 
-          <div class="loading-state-modern hidden" id="loading-indicator" aria-live="polite">
-            <div class="loading-spinner-ring"></div>
+          <div class="form-loading hidden" id="loading-indicator" aria-live="polite">
+            <span class="form-loading-spinner" aria-hidden="true"></span>
             <span>Preparing stream payload...</span>
           </div>
         </div>
       </section>
 
       <!-- Active download progress panel -->
-      <section class="active-progress-section" id="progress-bar-container" style="display:none;">
-        <div class="progress-panel-card">
-          <div class="progress-panel-header">
+      <section class="progress-section" id="progress-bar-container" style="display:none;" aria-label="Download progress">
+        <div class="progress-card">
+          <div class="progress-header">
             <div class="progress-title-group">
-              <div class="spinner-inline-blue"></div>
-              <span class="progress-panel-title">Active Download Queue</span>
+              <span class="progress-spinner" aria-hidden="true"></span>
+              <span class="progress-title">Active download</span>
             </div>
-            <span class="progress-percent-text" id="progress-text-percent">0%</span>
+            <span class="progress-percent" id="progress-text-percent">0%</span>
           </div>
-          <div class="progress-track-wrapper">
-            <div class="progress-fill-gradient" id="progress-bar-inner"></div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-bar-inner"></div>
           </div>
-          <div class="progress-status-subtext" id="progress-text">Preparing...</div>
+          <div class="progress-status" id="progress-text" aria-live="polite">Preparing...</div>
         </div>
       </section>
 
       <!-- Video library grid -->
-      <section class="library-section-modern">
-        <div class="library-subheader">
-          <h2 class="library-section-title">Video Library</h2>
-          <div class="library-divider"></div>
+      <section class="library" aria-labelledby="library-title">
+        <div class="library-header">
+          <h2 class="library-title" id="library-title">Video Library</h2>
+          <span class="library-count" id="library-count"></span>
         </div>
 
-        <div class="modern-video-grid" id="video-list"></div>
+        <div class="video-grid" id="video-list" aria-busy="true">
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton-thumb"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton-thumb"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton-thumb"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton-thumb"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton-thumb"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+        </div>
       </section>
 
     </div>
   </main>
 
-  <!-- Footer: version pills and repository link -->
-  <footer class="app-footer-modern">
-    <div class="footer-container-modern">
-      <div class="footer-left-meta">
-        <span class="meta-pill">
-          <span class="meta-pill-dot"></span>
-          YT-DLP <span class="meta-version-val" id="ytdlp-version">loading...</span>
-        </span>
-        <span class="meta-pill">
-          <span class="meta-pill-dot"></span>
-          MEDIS <span class="meta-version-val" id="medis-version">loading...</span>
-        </span>
-      </div>
+  <!-- Footer: version info and repository link -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <ul class="footer-meta">
+        <li class="footer-meta-item">
+          MEDIS <span class="footer-meta-value" id="medis-version">loading...</span>
+        </li>
+        <li class="footer-meta-item">
+          yt-dlp <span class="footer-meta-value" id="ytdlp-version">loading...</span>
+        </li>
+      </ul>
 
-      <a href="https://github.com/raw-network/medis" target="_blank" rel="noopener noreferrer" class="github-link-modern">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="git-icon-svg">
+      <a href="https://github.com/raw-network/medis" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
         </svg>
-        <span class="github-link-text">Source</span>
+        <span>Source</span>
       </a>
     </div>
   </footer>
 
   <!-- Video player modal -->
-  <div class="modal-overlay-modern hidden" id="video-player-modal" role="dialog" aria-modal="true">
-    <div class="video-modal-card-modern">
-      <button class="video-modal-close-btn" id="video-modal-close" type="button" title="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <div class="modal-overlay hidden" id="video-player-modal" role="dialog" aria-modal="true" aria-label="Video player">
+    <div class="video-modal-card">
+      <button class="video-modal-close-btn" id="video-modal-close" type="button" title="Close" aria-label="Close video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
-      <video id="video-modal-player" class="video-modal-player" controls autoplay></video>
+      <video id="video-modal-player" class="video-modal-player" controls autoplay playsinline></video>
     </div>
   </div>
 
   <!-- Delete confirmation modal -->
-  <div class="modal-overlay-modern hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card-modern">
-      <div class="modal-header-modern">
-        <h3 class="modal-title-modern" id="modal-title">Delete Video</h3>
+  <div class="modal-overlay hidden" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modal-title">Delete video?</h3>
+          <p id="modal-description" class="modal-message">
+            This action is permanent and cannot be undone
+          </p>
+        </div>
+        <button class="modal-close-btn" id="modal-close-btn" type="button" title="Close" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <div class="modal-body-modern">
-        <p id="modal-text" class="modal-message-modern">Are you sure you want to delete this video?</p>
+
+      <div class="modal-video-preview" id="modal-video-preview">
+        <div class="modal-video-thumb" id="modal-video-thumb">
+          <img id="modal-video-thumb-img" class="modal-video-thumb-img hidden" alt="">
+          <span class="modal-video-thumb-fallback" id="modal-video-thumb-fallback" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+              <line x1="7" y1="2" x2="7" y2="22"></line>
+              <line x1="17" y1="2" x2="17" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+            </svg>
+          </span>
+          <span class="modal-video-duration" id="modal-video-duration"></span>
+        </div>
+        <div class="modal-video-info">
+          <p id="modal-video-title" class="modal-video-title"></p>
+          <div id="modal-video-meta" class="modal-video-meta"></div>
+        </div>
       </div>
-      <div class="modal-actions-modern">
-        <button class="modal-btn-modern secondary" id="modal-cancel-btn" type="button">Cancel</button>
-        <button class="modal-btn-modern danger" id="modal-confirm-btn" type="button">Delete</button>
+
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="modal-cancel-btn" type="button">Cancel</button>
+        <button class="modal-btn danger" id="modal-confirm-btn" type="button">Delete</button>
       </div>
     </div>
   </div>
 
   <!-- Toast notification container -->
-  <div class="toast-container-modern" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/js/main.js"></script>

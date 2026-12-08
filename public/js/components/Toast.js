@@ -25,10 +25,19 @@ export function showToast(message, type = 'info', duration = 4000) {
 
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  toast.innerHTML = `
-    <div class="toast-icon">${ICON_MAP[type] || ICONS.info}</div>
-    <div class="toast-content">${message}</div>
-  `;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+  const icon = document.createElement('div');
+  icon.className = 'toast-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = ICON_MAP[type] || ICONS.info;
+
+  // Render message as text so server/video-provided strings cannot inject markup.
+  const content = document.createElement('div');
+  content.className = 'toast-content';
+  content.textContent = String(message ?? '');
+
+  toast.append(icon, content);
 
   _container.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add('show'));

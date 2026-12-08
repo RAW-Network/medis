@@ -169,7 +169,18 @@ async function startDownload({ url, jobId }) {
     };
 
     videoService.createVideo(newVideoData);
-    websocketService.broadcast({ type: 'downloadComplete', video: newVideoData });
+    const duration =
+      Number.isFinite(Number(metadata.duration)) && Number(metadata.duration) > 0
+        ? Number(metadata.duration)
+        : videoService.getVideoDuration(filename);
+    websocketService.broadcast({
+      type: 'downloadComplete',
+      video: {
+        ...newVideoData,
+        fileSize: videoService.getFileSize(filename),
+        duration,
+      },
+    });
   } catch (error) {
     handleDownloadError(error, videoId);
   } finally {
@@ -197,7 +208,7 @@ function handleDownloadError(error, videoId) {
   } else if (errorMessage.includes('no space left')) {
     userMessage = 'Server out of storage space!';
   } else if (errorMessage.includes('rate-limit')) {
-    userMessage = 'Rate limited by the platform. Try again later.';
+    userMessage = 'Rate limited by the platform. Try again later';
   }
 
   console.error(`[Download Error] ${videoId}:`, error.message);

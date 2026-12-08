@@ -1,45 +1,83 @@
-/* Global theme variables for colors, typography, layout, and transitions */
+/* Design tokens: color palette, typography, radii, shadows, and motion */
 
 :root {
+  color-scheme: dark;
+
   /* Surfaces */
-  --bg-main: #030712;
-  --bg-surface: #0f172a;
-  --bg-card: rgba(15, 23, 42, 0.5);
-  --bg-card-hover: rgba(30, 41, 59, 0.7);
+  --bg-main: #080d19;
+  --bg-elevated: #101727;
+  --bg-card: #131b2b;
+  --bg-card-hover: #172033;
+  --bg-input: #0d1422;
+  --bg-overlay: rgba(4, 7, 14, 0.72);
 
-  /* Brand & accent colors */
-  --color-primary: #38bdf8;
-  --color-primary-soft: #7dd3fc;
-  --color-primary-glow: rgba(56, 189, 248, 0.1);
-  --color-accent: #818cf8;
+  /* Text */
+  --text-main: #e8edf5;
+  --text-strong: #f6f8fc;
+  --text-secondary: #8c98ad;
+  --text-muted: #5f6b81;
 
-  /* Status colors */
-  --color-success: #10b981;
-  --color-success-soft: #34d399;
-  --color-error: #f43f5e;
-  --color-error-soft: #fb7185;
-  --color-error-glow: rgba(244, 63, 94, 0.1);
+  /* Accent (standard blue) */
+  --accent: #3b82f6;
+  --accent-strong: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent-ring: rgba(148, 163, 184, 0.45);
 
-  /* Text colors */
-  --text-main: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  /* Status */
+  --color-success: #22c55e;
+  --color-success-soft: rgba(34, 197, 94, 0.12);
+  --color-error: #ef4444;
+  --color-error-soft: rgba(239, 68, 68, 0.12);
+  --color-info: #3b82f6;
 
   /* Borders */
-  --border-color: rgba(255, 255, 255, 0.06);
-  --border-color-hover: rgba(255, 255, 255, 0.12);
-  --border-color-focus: rgba(59, 130, 246, 0.5);
+  --border-color: rgba(148, 163, 196, 0.1);
+  --border-color-hover: rgba(148, 163, 196, 0.2);
+  --border-color-focus: rgba(148, 163, 196, 0.42);
+
+  /* Buttons */
+  --btn-primary-bg: #eef1f7;
+  --btn-primary-bg-hover: #ffffff;
+  --btn-primary-bg-active: #d9deea;
+  --btn-primary-text: #0a0f1c;
+
+  --btn-neutral-bg: rgba(148, 163, 196, 0.06);
+  --btn-neutral-bg-hover: rgba(148, 163, 196, 0.12);
+  --btn-neutral-bg-active: rgba(148, 163, 196, 0.08);
+  --btn-neutral-border: rgba(148, 163, 196, 0.12);
+  --btn-neutral-border-hover: rgba(148, 163, 196, 0.24);
+
+  --btn-danger-text: #ef4444;
+  --btn-danger-bg-hover: #dc2626;
+  --btn-danger-border-hover: #dc2626;
+  --btn-danger-solid: #dc2626;
+  --btn-danger-solid-hover: #ef4444;
+  --btn-danger-solid-active: #b91c1c;
 
   /* Typography */
-  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* Layout & radii */
-  --max-width: 1300px;
-  --header-height: 76px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
 
-  /* Transitions */
-  --transition-smooth: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 260ms;
+
+  /* Layout */
+  --container-width: 1360px;
+  --header-height: 64px;
 }

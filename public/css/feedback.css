@@ -1,266 +1,200 @@
-/* Feedback UI styles: progress panel, loading spinner, toasts, and version pills */
+/* Feedback UI: active download progress, request loading indicator, and toasts */
 
-/* Download progress panel */
-.active-progress-section {
-  width: 100%;
-  max-width: 700px;
-  margin: 0 auto;
+/* ---------- Active download progress ---------- */
+.progress-section {
+  max-width: 540px;
+  margin: -4px auto 28px;
   opacity: 0;
-  transform: translateY(-10px);
-  max-height: 0;
-  overflow: hidden;
-  transition: opacity 0.35s ease, transform 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
-  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
 }
 
-.active-progress-section.visible {
+.progress-section.visible {
   opacity: 1;
-  transform: translateY(0);
-  max-height: 200px;
-  pointer-events: auto;
+  transform: none;
 }
 
-.progress-panel-card {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(59, 130, 246, 0.15);
-  border-radius: var(--radius-md);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(10px);
-  animation: slideDown 0.25s cubic-bezier(0.2, 0, 0, 1);
+.progress-card {
+  padding: 16px 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
 }
 
-.progress-panel-header {
+.progress-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .progress-title-group {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
-.progress-panel-title {
-  font-family: var(--font-heading);
+.progress-spinner {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid rgba(59, 130, 246, 0.22);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.progress-title {
+  font-size: 13.5px;
   font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--text-main);
+  color: var(--text-strong);
 }
 
-.progress-percent-text {
-  font-family: var(--font-heading);
+.progress-percent {
+  font-size: 13px;
   font-weight: 700;
-  font-size: 1rem;
-  color: var(--color-primary-soft);
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
 }
 
-.progress-track-wrapper {
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
+.progress-track {
+  height: 4px;
+  margin-top: 12px;
+  background: rgba(148, 163, 196, 0.1);
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
-.progress-fill-gradient {
+.progress-fill {
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-  border-radius: 10px;
-  transition: width 0.3s cubic-bezier(0.2, 0, 0, 1);
-  box-shadow: 0 0 8px rgba(59, 130, 246, 0.15);
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 300ms var(--ease);
 }
 
-.progress-status-subtext {
-  font-size: 0.8rem;
+.progress-status {
+  margin-top: 10px;
+  font-size: 12.5px;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Loading indicator */
-.loading-state-modern {
+/* ---------- Request loading indicator (below URL bar) ---------- */
+.form-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 14px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  animation: fadeIn 0.2s ease-out;
+  font-size: 13px;
+  color: var(--text-secondary);
+  animation: fade-in var(--dur) var(--ease);
 }
 
-.loading-state-modern.hidden {
-  display: none;
-}
-
-.loading-spinner-ring {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-top-color: var(--color-primary-soft);
+.form-loading-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(148, 163, 196, 0.2);
+  border-top-color: var(--text-main);
   border-radius: 50%;
-  animation: spin 0.6s linear infinite;
+  animation: spin 0.7s linear infinite;
 }
 
-/* Toast notifications */
-.toast-container-modern {
+/* ---------- Toasts ---------- */
+.toast-container {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 3000;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  z-index: 2000;
-  max-width: 380px;
-  width: 100%;
+  align-items: flex-end;
+  gap: 8px;
   pointer-events: none;
 }
 
 .toast {
-  background: rgba(11, 17, 32, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-md);
-  padding: 14px 18px;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 380px;
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color-hover);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   pointer-events: auto;
-  transform: translateY(20px);
   opacity: 0;
-  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease-out;
+  transform: translateY(8px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 
 .toast.show {
-  transform: translateY(0);
   opacity: 1;
+  transform: none;
 }
 
 .toast-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
   flex-shrink: 0;
 }
 
-.toast.success {
-  border-left: 3px solid var(--color-success);
+.toast-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
-.toast.success .toast-icon {
-  color: var(--color-success-soft);
-}
+.toast.success .toast-icon { color: var(--color-success); }
+.toast.error .toast-icon { color: var(--color-error); }
+.toast.info .toast-icon { color: var(--color-info); }
 
 .toast.error {
-  border-left: 3px solid var(--color-error);
-}
-
-.toast.error .toast-icon {
-  color: var(--color-error-soft);
-}
-
-.toast.info {
-  border-left: 3px solid var(--color-primary);
-}
-
-.toast.info .toast-icon {
-  color: var(--color-primary-soft);
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 .toast-content {
-  flex-grow: 1;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: var(--text-main);
-  line-height: 1.4;
+  word-break: break-word;
 }
 
-/* Footer version pills */
-.footer-left-meta {
-  display: flex;
-  gap: 8px;
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.meta-pill {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border-color);
-  padding: 4px 12px;
-  border-radius: 30px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.meta-pill-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--text-muted);
-}
-
-.meta-version-val {
-  color: var(--text-secondary);
-  font-weight: 700;
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideDown {
-  from {
-    transform: translateY(-12px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-/* Responsive breakpoints */
+/* ---------- Responsive ---------- */
 @media (max-width: 768px) {
-  .active-progress-section {
-    max-width: 100%;
-  }
-
-  .progress-panel-card {
-    padding: 18px;
-    gap: 12px;
+  .progress-section {
+    margin-top: 0;
+    margin-bottom: 24px;
   }
 }
 
-@media (max-width: 640px) {
-  .toast-container-modern {
-    bottom: 16px;
-    right: 16px;
-    left: 16px;
-    max-width: none;
+@media (max-width: 560px) {
+  .progress-section {
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    align-items: stretch;
   }
 
   .toast {
-    padding: 12px 16px;
-    font-size: 0.8rem;
-  }
-
-  .progress-panel-card {
-    padding: 16px;
-    gap: 10px;
+    max-width: none;
   }
 }

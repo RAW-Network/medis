@@ -92,7 +92,7 @@ exports.getSharePage = (req, res, next) => {
     <body>
         <video controls autoplay playsinline>
             <source src="/api/stream/${video.filename}" type="video/mp4">
-            Your browser does not support the video tag.
+            Your browser does not support the video tag
         </video>
     </body>
     </html>`;

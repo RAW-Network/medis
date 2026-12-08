@@ -13,7 +13,7 @@ exports.downloadVideo = async (req, res, next) => {
 
   try {
     if (!url || !isValidUrl(url)) {
-      throw new CustomError('URL is invalid or not allowed.', 400);
+      throw new CustomError('URL is invalid or not allowed', 400);
     }
 
     console.log(`[API] POST /api/download - Request received for URL: ${url}`);

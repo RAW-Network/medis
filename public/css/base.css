@@ -1,4 +1,4 @@
-/* Base CSS reset, root background, scrollbar, and control defaults */
+/* Base reset, page background, scrollbar, and control defaults */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -6,38 +6,43 @@
   padding: 0;
 }
 
-html, body {
-  background: linear-gradient(to bottom right, #050b14, #0a1128, #030712);
+html {
+  background-color: var(--bg-main);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg-main);
   color: var(--text-main);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
-  overflow-y: scroll;
 }
 
-/* Decorative background grid */
-.bg-grid-pattern {
+/* Subtle neutral top light behind the hero */
+.bg-ambient {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-position: center top;
-  mask-image: radial-gradient(ellipse at 50% 50%, black, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black, transparent 80%);
+  inset: 0 0 auto 0;
+  height: 520px;
   z-index: -1;
   pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 50% 0%, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 70%);
 }
 
-/* Custom scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -45,23 +50,23 @@ html, body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(148, 163, 196, 0.14);
+  border: 2px solid var(--bg-main);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(148, 163, 196, 0.26);
 }
 
 ::selection {
-  background: var(--color-primary-glow);
-  color: var(--color-primary-soft);
+  background: rgba(59, 130, 246, 0.32);
+  color: var(--text-strong);
 }
 
 a {
   color: inherit;
   text-decoration: none;
-  transition: var(--transition-smooth);
 }
 
 button, input {
@@ -75,4 +80,43 @@ button, input {
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+/* Consistent keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
